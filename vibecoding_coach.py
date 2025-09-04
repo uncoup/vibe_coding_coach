@@ -24,7 +24,8 @@ class VibeCodingTeam:
         """
         self.api_key = api_key
         genai.configure(api_key=api_key)
-        self.model = GenerativeModel('gemini-2.5-pro-preview-05-06')
+        # 최신 Gemini 2.0 Flash 모델로 업데이트
+        self.model = GenerativeModel('gemini-2.0-flash-exp')
         
         # 3명의 특화된 바이브 코딩 코치 초기화
         self.concept_coach = ConceptCoach(self.model)  # 바이브 코딩 개념 및 원리 전문가
@@ -133,9 +134,13 @@ class ConceptCoach:
         그러나 필요한 경우 기술적 정확성을 위해 적절한 기술 용어도 사용하세요.
         """
         
-        # AI 모델을 통한 응답 생성
-        response = self.model.generate_content(prompt)
-        return response.text
+        # AI 모델을 통한 응답 생성 (에러 처리 추가)
+        try:
+            response = self.model.generate_content(prompt)
+            return response.text
+        except Exception as e:
+            st.error(f"프롬프트 코치 AI 모델 호출 중 오류가 발생했습니다: {str(e)}")
+            return f"죄송합니다. 프롬프트 설계 서비스에 일시적인 문제가 있습니다. 잠시 후 다시 시도해주세요.\n\n오류 정보: {str(e)}"
     
     def _create_concept_prompt(self, input_data):
         return f"""
@@ -284,9 +289,13 @@ class PromptEngineeringCoach:
         효과적인 프롬프트 구조와 패턴, 구체적인 예시, 최적화 전략을 반드시 포함해 주세요.
         """
         
-        # AI 모델을 통한 응답 생성
-        response = self.model.generate_content(prompt)
-        return response.text
+        # AI 모델을 통한 응답 생성 (에러 처리 추가)
+        try:
+            response = self.model.generate_content(prompt)
+            return response.text
+        except Exception as e:
+            st.error(f"개념 코치 AI 모델 호출 중 오류가 발생했습니다: {str(e)}")
+            return f"죄송합니다. 개념 설명 서비스에 일시적인 문제가 있습니다. 잠시 후 다시 시도해주세요.\n\n오류 정보: {str(e)}"
     
     def _create_concept_prompt_design(self, previous_explanation, input_data):
         return f"""
@@ -455,9 +464,13 @@ class ImplementationCoach:
         필요한 경우 코드 블록 외부에 설명을 추가해주세요.
         """
         
-        # AI 모델을 통한 응답 생성
-        response = self.model.generate_content(prompt)
-        return response.text
+        # AI 모델을 통한 응답 생성 (에러 처리 추가)
+        try:
+            response = self.model.generate_content(prompt)
+            return response.text
+        except Exception as e:
+            st.error(f"구현 코치 AI 모델 호출 중 오류가 발생했습니다: {str(e)}")
+            return f"죄송합니다. 코드 구현 서비스에 일시적인 문제가 있습니다. 잠시 후 다시 시도해주세요.\n\n오류 정보: {str(e)}"
     
     def _create_concept_implementation(self, previous_design, input_data):
         return f"""
@@ -655,6 +668,22 @@ def main():
         # API 키가 입력되지 않은 경우 경고 메시지 표시
         if not api_key:
             st.warning("API 키를 입력해주세요.")
+            st.info("""
+            **Google AI Studio에서 API 키를 받는 방법:**
+            1. https://aistudio.google.com/ 접속
+            2. 'Get API Key' 버튼 클릭
+            3. 새 프로젝트 생성 또는 기존 프로젝트 선택
+            4. API 키 복사하여 위 입력란에 붙여넣기
+            
+            **API 키 테스트:**
+            ```bash
+            curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent" \
+              -H 'Content-Type: application/json' \
+              -H 'X-goog-api-key: YOUR_API_KEY' \
+              -X POST \
+              -d '{"contents": [{"parts": [{"text": "Hello"}]}]}'
+            ```
+            """)
             st.stop()
             
         st.markdown("---")
